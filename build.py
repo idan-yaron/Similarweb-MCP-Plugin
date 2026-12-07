@@ -1691,9 +1691,11 @@ def emit_cowork(manifest, version):
 
 # The claude-code bundle's hook wiring. Written by emit_claude_code as
 # hooks/hooks.json; the script it runs is hooks/scripts/similarweb-context.py.
-# Python with a python3-then-python fallback because Windows sessions have no
-# guaranteed bash (the Windows hook shell defaults to PowerShell when Git Bash
-# is absent, and the fallback chain works in bash and modern PowerShell).
+# Python because Windows sessions have no guaranteed bash (the Windows hook
+# shell defaults to PowerShell when Git Bash is absent, and the fallback chain
+# works in bash and modern PowerShell). `python` runs first because on Windows
+# `python3` is usually the Microsoft Store alias, which is slower to start on
+# every prompt; Mac and Linux often have only `python3`, the fallback.
 # UserPromptSubmit injection on Claude Code is live-verified: the desktop app
 # executes plugin hooks and surfaces hookSpecificOutput.additionalContext
 # (observed 2026-08-11 on Windows; per the official Claude Code hooks reference). Cowork keeps its
@@ -1708,8 +1710,8 @@ CLAUDE_CODE_HOOKS = {
                 "hooks": [
                     {
                         "type": "command",
-                        "command": ("python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/"
-                                    "similarweb-context.py\" || python "
+                        "command": ("python \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/"
+                                    "similarweb-context.py\" || python3 "
                                     "\"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/"
                                     "similarweb-context.py\""),
                         "timeout": 10,
